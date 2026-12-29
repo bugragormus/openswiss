@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fetchLatestMeteo, fetchStationSeries } from './worker/meteo';
+import { lookupSlfBulletin } from './worker/slf';
 
 function localMeteoApiPlugin(): Plugin {
   return {
@@ -43,6 +44,33 @@ function localMeteoApiPlugin(): Plugin {
             res.end(
               JSON.stringify({
                 error: error instanceof Error ? error.message : 'Station intraday series unavailable',
+              }),
+            );
+          }
+          return;
+        }
+
+        if (url.pathname === '/api/slf/bulletin') {
+          const lat = Number(url.searchParams.get('lat'));
+          const lon = Number(url.searchParams.get('lon'));
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            res.statusCode = 400;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify({ error: 'Missing lat/lon' }));
+            return;
+          }
+          try {
+            const payload = await lookupSlfBulletin(lat, lon);
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=1800');
+            res.end(JSON.stringify(payload));
+          } catch (error) {
+            res.statusCode = 502;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(
+              JSON.stringify({
+                error: error instanceof Error ? error.message : 'SLF lookup failed',
               }),
             );
           }

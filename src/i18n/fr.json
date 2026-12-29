@@ -1,0 +1,113 @@
+{
+  "brand": {
+    "title": "OpenSwiss",
+    "subtitle": "Télémétrie alpine en direct"
+  },
+  "nav": {
+    "searchPlaceholder": "Rechercher un sommet, lieu ou arrêt…",
+    "searching": "Recherche…",
+    "noResults": "Aucun lieu trouvé en Suisse.",
+    "trails": "Sentiers",
+    "trailsOn": "Calque sentiers activé",
+    "trailsOff": "Calque sentiers masqué",
+    "sources": "Sources",
+    "resetView": "Ajuster"
+  },
+  "map": {
+    "hint": "Cliquez n'importe où en Suisse pour l'altitude, la météo et les transports",
+    "hintShort": "Touchez la carte",
+    "outsideSwitzerland": "Hors de Suisse. Veuillez choisir un point en Suisse.",
+    "customPoint": "Point personnalisé",
+    "selectedLocation": "Lieu sélectionné",
+    "coordinates": "Coordonnées",
+    "elevation": "Altitude",
+    "stationPin": "Station MétéoSuisse",
+    "transitPin": "Arrêt le plus proche"
+  },
+  "routes": {
+    "label": "Itinéraires alpins",
+    "difficulty": "Échelle CAS",
+    "estDuration": "Durée est.",
+    "distance": "Distance",
+    "ascent": "Montée",
+    "descent": "Descente",
+    "maxAlt": "Alt. max",
+    "minAlt": "Alt. min"
+  },
+  "weather": {
+    "title": "Météo en direct",
+    "station": "Station",
+    "distanceAway": "d'ici",
+    "temp": "Température",
+    "wind": "Vent",
+    "gust": "Rafales",
+    "precip": "Précip.",
+    "humidity": "Humidité",
+    "sunshine": "Soleil (10m)",
+    "sunUnit": "min",
+    "pressure": "Pression",
+    "snowDepth": "Neige",
+    "updated": "Mis à jour",
+    "tempTrend": "Tendance du jour",
+    "noSeries": "Série journalière indisponible pour cette station.",
+    "loading": "Chargement SwissMetNet…",
+    "error": "Impossible de charger MétéoSuisse.",
+    "staleNotice": "Données en cache affichées (source temporairement indisponible)",
+    "retry": "Réessayer"
+  },
+  "elevation": {
+    "title": "Profil altimétrique",
+    "sourceNote": "swisstopo DTM2 / DTM25",
+    "loading": "Calcul du profil…",
+    "error": "Impossible de calculer le profil.",
+    "pointPrompt": "Sélectionnez un itinéraire pour voir son profil complet.",
+    "pointAlt": "Altitude du point"
+  },
+  "transit": {
+    "title": "Prochains départs",
+    "nearestStop": "Arrêt le plus proche",
+    "platform": "Voie",
+    "onTime": "À l'heure",
+    "delayed": "min retard",
+    "empty": "Aucun départ prochain annoncé.",
+    "loading": "Chargement des départs…",
+    "error": "transport.opendata.ch inaccessible.",
+    "metersAway": "m"
+  },
+  "footer": {
+    "attributionPrefix": "Données ouvertes :",
+    "license": "Code MIT · Attribution Open Data",
+    "openSources": "Sources & cache"
+  },
+  "drawer": {
+    "title": "Sources de données ouvertes",
+    "intro": "OpenSwiss repose sur des données publiques suisses gratuites, officielles et sans clé API. Les fichiers CSV MétéoSuisse sont mis en cache sur Cloudflare edge.",
+    "swisstopoDesc": "Carte topographique WMTS, calque sentiers, altitude, SearchServer et profils DTM2/DTM25.",
+    "meteoswissDesc": "159 stations automatiques SwissMetNet actualisées toutes les 10 minutes.",
+    "transportDesc": "Départs CFF, trains régionaux, CarPostal et remontées mécaniques en temps réel.",
+    "close": "Fermer",
+    "cadence": "Cache",
+    "edge10m": "Cache edge 10 min (VQHA80.csv)",
+    "edge24h": "CloudFront + cache client 10 h",
+    "edge60s": "Cache client 60 s"
+  },
+  "share": {
+    "button": "Partager 9:16",
+    "title": "Exporter la carte 9:16",
+    "subtitle": "Prêt pour Reels, Stories, Shorts et X.",
+    "download": "Télécharger PNG",
+    "shareBtn": "Partager"
+  },
+  "avalanche": {
+    "title": "Danger d'avalanche",
+    "level1": "Faible",
+    "level2": "Limité",
+    "level3": "Marqué",
+    "level4": "Fort",
+    "level5": "Très fort",
+    "validUntil": "Valable jusqu'à",
+    "officialBulletin": "Bulletin officiel SLF",
+    "noCoverage": "Aucun bulletin SLF actif pour ce lieu.",
+    "error": "Impossible de charger le bulletin SLF."
+  }
+}

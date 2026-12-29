@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "worker/meteo.ts"]
+  "include": ["src", "worker/meteo.ts", "worker/slf.ts"]
 }

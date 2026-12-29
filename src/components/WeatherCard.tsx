@@ -42,7 +42,7 @@ export function WeatherCard({
     : '—';
 
   return (
-    <section className="rounded-lg border border-[#E3E3DC] bg-white p-4">
+    <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#D52B1E]" />
@@ -90,11 +90,11 @@ export function WeatherCard({
         <div className="space-y-4">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <div className="font-mono text-[40px] leading-none font-semibold tracking-tight tabular-nums text-[#111110]">
+              <div className="font-mono text-[40px] leading-none font-semibold tracking-tight tabular-nums text-[var(--ink-primary)]">
                 {station.temperature !== null ? `${station.temperature.toFixed(1)}°` : '—'}
               </div>
               <div className="mt-1.5 text-xs text-[#5E5E58]">
-                <span className="font-medium text-[#111110]">{station.name}</span>
+                <span className="font-medium text-[var(--ink-primary)]">{station.name}</span>
                 {station.canton && ` (${station.canton})`} ·{' '}
                 <span className="font-mono tabular-nums">{station.elevation} m</span>
               </div>
@@ -112,7 +112,7 @@ export function WeatherCard({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-[#EFEFEA] bg-[#EFEFEA] sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-[var(--bg-subtle)] bg-[var(--bg-subtle)] sm:grid-cols-4">
             <MetricCell
               icon={<Wind className="h-3 w-3" />}
               label={t.weather.wind}
@@ -190,13 +190,13 @@ function MetricCell({
   sub?: string;
 }) {
   return (
-    <div className="bg-white px-2.5 py-2">
-      <div className="flex items-center gap-1 text-[10px] text-[#8A8A82]">
+    <div className="bg-[var(--bg-surface)] px-2.5 py-2">
+      <div className="flex items-center gap-1 text-[10px] text-[var(--ink-muted)]">
         {icon}
         <span className="truncate">{label}</span>
       </div>
       <div className="mt-0.5 flex items-baseline gap-1">
-        <span className="font-mono text-[13px] font-semibold tabular-nums text-[#111110]">
+        <span className="font-mono text-[13px] font-semibold tabular-nums text-[var(--ink-primary)]">
           {value}
         </span>
         {sub && sub !== '—' && (

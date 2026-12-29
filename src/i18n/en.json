@@ -97,5 +97,17 @@
     "subtitle": "Ready for Reels, Stories, Shorts, and X.",
     "download": "Download PNG",
     "shareBtn": "Share"
+  },
+  "avalanche": {
+    "title": "Avalanche Danger",
+    "level1": "Low",
+    "level2": "Moderate",
+    "level3": "Considerable",
+    "level4": "High",
+    "level5": "Very High",
+    "validUntil": "Valid until",
+    "officialBulletin": "Official SLF bulletin",
+    "noCoverage": "No active SLF avalanche bulletin for this location.",
+    "error": "Could not load SLF avalanche bulletin."
   }
 }

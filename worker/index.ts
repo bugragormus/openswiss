@@ -1,4 +1,5 @@
 import { fetchLatestMeteo, fetchStationSeries } from './meteo';
+import { lookupSlfBulletin } from './slf';
 
 interface Env {
   ASSETS: Fetcher;
@@ -66,6 +67,38 @@ export default {
       } catch (error) {
         return jsonResponse(
           { error: error instanceof Error ? error.message : 'Station series upstream error' },
+          502,
+          30,
+          60,
+        );
+      }
+    }
+
+    const slfMatch = url.pathname === '/api/slf/bulletin';
+    if (slfMatch) {
+      const lat = Number(url.searchParams.get('lat'));
+      const lon = Number(url.searchParams.get('lon'));
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        return jsonResponse({ error: 'Missing valid lat/lon query parameters' }, 400, 30, 30);
+      }
+      // Quantize to ~1km grid for high edge cache hit ratio
+      const qLat = lat.toFixed(2);
+      const qLon = lon.toFixed(2);
+      const cacheKey = new Request(`${url.origin}/api/slf/bulletin?lat=${qLat}&lon=${qLon}`, {
+        method: 'GET',
+      });
+      const cache = caches.default;
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+
+      try {
+        const data = await lookupSlfBulletin(Number(qLat), Number(qLon));
+        const response = jsonResponse(data, 200, 1800, 600);
+        ctx.waitUntil(cache.put(cacheKey, response.clone()));
+        return response;
+      } catch (error) {
+        return jsonResponse(
+          { error: error instanceof Error ? error.message : 'SLF upstream error' },
           502,
           30,
           60,

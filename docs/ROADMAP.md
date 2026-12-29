@@ -27,7 +27,11 @@
 - Dark mode toggle (v1 ships solely with the refined `#F7F7F5` Swiss paper theme)
 - Route planning / custom multi-segment pathfinding
 
-## v2 Ideas
-- Optional high-contrast dark theme (`#090a0c`)
-- Additional official layers: `ch.bafu` river/lake temperature & avalanche bulletin links
-- French/German/Italian (`de`, `fr`, `it`) localization
+## v2.0 (Current)
+- [x] Official SLF (WSL) live avalanche danger bulletin card (`/api/slf/bulletin` edge point-in-polygon lookup)
+- [x] Optional high-contrast dark theme (`#090A0C`) alongside default `#F7F7F5` Swiss paper
+- [x] Swiss national languages (`DE`, `FR`, `IT`) alongside `EN` and `TR`
+
+## Future Ideas
+- Additional official layers: `ch.bafu` river/lake temperature when public WMTS/JSON feed is confirmed
+- Community showcase submission to `swiss/oss-catalog` & `opendata.swiss`

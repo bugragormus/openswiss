@@ -1,17 +1,31 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import en from './en.json';
 import tr from './tr.json';
+import de from './de.json';
+import fr from './fr.json';
+import it from './it.json';
 
-export type Locale = 'en' | 'tr';
+export type Locale = 'en' | 'tr' | 'de' | 'fr' | 'it';
+export const SUPPORTED_LOCALES: Locale[] = ['en', 'tr', 'de', 'fr', 'it'];
+
 type Dictionary = typeof en;
 
-const DICTS: Record<Locale, Dictionary> = { en, tr };
+const DICTS: Record<Locale, Dictionary> = { en, tr, de, fr, it };
+
+const DATE_LOCALES: Record<Locale, string> = {
+  en: 'en-GB',
+  tr: 'tr-TR',
+  de: 'de-CH',
+  fr: 'fr-CH',
+  it: 'it-CH',
+};
 
 function detectInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'en';
-  if (window.location.pathname.startsWith('/tr')) return 'tr';
+  const match = window.location.pathname.match(/^\/(tr|de|fr|it)(?=\/|$)/);
+  if (match) return match[1] as Locale;
   const stored = window.localStorage.getItem('openswiss:locale');
-  if (stored === 'en' || stored === 'tr') return stored;
+  if (stored && SUPPORTED_LOCALES.includes(stored as Locale)) return stored as Locale;
   return 'en';
 }
 
@@ -35,8 +49,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = (next: Locale) => {
     setLocaleState(next);
     const url = new URL(window.location.href);
-    const cleanPath = url.pathname.replace(/^\/tr(?=\/|$)/, '') || '/';
-    url.pathname = next === 'tr' ? `/tr${cleanPath === '/' ? '' : cleanPath}` : cleanPath;
+    const cleanPath = url.pathname.replace(/^\/(tr|de|fr|it)(?=\/|$)/, '') || '/';
+    url.pathname = next === 'en' ? cleanPath : `/${next}${cleanPath === '/' ? '' : cleanPath}`;
     window.history.replaceState({}, '', url.toString());
   };
 
@@ -44,7 +58,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     locale,
     setLocale,
     t: DICTS[locale],
-    dateLocale: locale === 'tr' ? 'tr-TR' : 'en-GB',
+    dateLocale: DATE_LOCALES[locale],
   };
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

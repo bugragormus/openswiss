@@ -10,6 +10,9 @@ export interface CuratedRoute {
   summary: {
     en: string;
     tr: string;
+    de?: string;
+    fr?: string;
+    it?: string;
   };
   waypoints: LngLat[];
 }

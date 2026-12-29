@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Compass, Info, Layers, MapPin, Share2 } from 'lucide-react';
+import { Compass, Info, Layers, MapPin, Moon, Share2, Sun } from 'lucide-react';
 import { CURATED_ROUTES, type CuratedRoute } from './data/routes';
 import { isInsideSwitzerland, wgs84ToLv95, type LngLat } from './lib/geo';
 import {
@@ -15,13 +15,15 @@ import {
   type MeteoStationSnapshot,
 } from './lib/meteo';
 import { fetchNearbyTransit, type NearbyTransitResult } from './lib/transport';
+import { fetchAvalancheBulletin, type AvalancheLookupResponse } from './lib/slf';
 import type { StationSeriesPoint } from '../worker/meteo';
-import { useI18n } from './i18n';
+import { SUPPORTED_LOCALES, useI18n, type Locale } from './i18n';
 import { SwissMap } from './components/SwissMap';
 import { SearchBar } from './components/SearchBar';
 import { ElevationChart } from './components/ElevationChart';
 import { WeatherCard } from './components/WeatherCard';
 import { TransitBoard } from './components/TransitBoard';
+import { AvalancheCard } from './components/AvalancheCard';
 import { SourcesDrawer } from './components/SourcesDrawer';
 import { ShareCardModal } from './components/ShareCardModal';
 
@@ -64,6 +66,17 @@ export function App() {
   const [showTrails, setShowTrails] = useState(true);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    return window.localStorage.getItem('openswiss:theme') === 'dark' ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem('openswiss:theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#090A0C' : '#F7F7F5');
+  }, [theme]);
   const [mapNotice, setMapNotice] = useState<string | null>(null);
   const [fitNonce, setFitNonce] = useState(0);
 
@@ -90,6 +103,12 @@ export function App() {
   const [transitLoading, setTransitLoading] = useState(false);
   const [transitError, setTransitError] = useState<string | null>(null);
   const [transitNonce, setTransitNonce] = useState(0);
+
+  // SLF avalanche bulletin
+  const [avalanche, setAvalanche] = useState<AvalancheLookupResponse | null>(null);
+  const [avalancheLoading, setAvalancheLoading] = useState(false);
+  const [avalancheError, setAvalancheError] = useState<string | null>(null);
+  const [avalancheNonce, setAvalancheNonce] = useState(0);
 
   // Sync URL query params for shareable links
   useEffect(() => {
@@ -227,6 +246,30 @@ export function App() {
     };
   }, [selectedPoint.lat, selectedPoint.lon, transitNonce]);
 
+  // Fetch SLF live avalanche danger bulletin for selected point
+  useEffect(() => {
+    let alive = true;
+    setAvalanche(null);
+    setAvalancheLoading(true);
+    setAvalancheError(null);
+    fetchAvalancheBulletin(selectedPoint.lat, selectedPoint.lon)
+      .then((res) => {
+        if (!alive) return;
+        setAvalanche(res.data);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setAvalanche(null);
+        setAvalancheError(err instanceof Error ? err.message : 'Failed');
+      })
+      .finally(() => {
+        if (alive) setAvalancheLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [selectedPoint.lat, selectedPoint.lon, avalancheNonce]);
+
   const selectRoute = useCallback((route: CuratedRoute) => {
     setMapNotice(null);
     setCustomLabel(null);
@@ -267,9 +310,9 @@ export function App() {
     : customLabel || t.map.selectedLocation;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#111110]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {/* Persistent Swiss Grid Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E3E3DC] bg-[#F7F7F5]/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-4">
           <button
             type="button"
@@ -283,10 +326,10 @@ export function App() {
               </svg>
             </span>
             <div className="text-left leading-none">
-              <div className="text-[14px] font-semibold tracking-tight text-[#111110]">
+              <div className="text-[14px] font-semibold tracking-tight text-[var(--ink-primary)]">
                 {t.brand.title}
               </div>
-              <div className="hidden font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#8A8A82] sm:block">
+              <div className="hidden font-mono text-[9.5px] uppercase tracking-[0.08em] text-[var(--ink-muted)] sm:block">
                 {t.brand.subtitle}
               </div>
             </div>
@@ -306,30 +349,28 @@ export function App() {
               {t.nav.sources}
             </button>
 
-            <div className="inline-flex h-8 overflow-hidden rounded-md border border-[#E3E3DC] bg-white p-0.5 font-mono text-[11px]">
-              <button
-                type="button"
-                onClick={() => setLocale('en')}
-                className={`rounded px-2 transition-colors cursor-pointer ${
-                  locale === 'en'
-                    ? 'bg-[#111110] font-semibold text-white'
-                    : 'text-[#5E5E58] hover:text-[#111110]'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLocale('tr')}
-                className={`rounded px-2 transition-colors cursor-pointer ${
-                  locale === 'tr'
-                    ? 'bg-[#111110] font-semibold text-white'
-                    : 'text-[#5E5E58] hover:text-[#111110]'
-                }`}
-              >
-                TR
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+            >
+              {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
+
+            <label className="sr-only" htmlFor="locale-select">Language</label>
+            <select
+              id="locale-select"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as Locale)}
+              className="h-8 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 font-mono text-[11px] font-semibold uppercase text-[var(--ink-primary)] hover:border-[var(--border-strong)] focus:outline-none cursor-pointer"
+            >
+              {SUPPORTED_LOCALES.map((code) => (
+                <option key={code} value={code}>
+                  {code.toUpperCase()}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -339,7 +380,7 @@ export function App() {
         </div>
 
         {/* Curated Route Selector Strip */}
-        <div className="relative border-t border-[#EFEFEA] bg-white/70">
+        <div className="relative border-t border-[var(--bg-subtle)] bg-[var(--bg-surface)]/80">
           <div className="no-scrollbar mx-auto flex max-w-[1600px] items-center gap-1.5 overflow-x-auto px-4 pr-12 py-2">
             <span className="mr-1 shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8A8A82]">
               {t.routes.label}
@@ -369,7 +410,7 @@ export function App() {
               );
             })}
           </div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#F7F7F5] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent" />
         </div>
       </header>
 
@@ -478,15 +519,15 @@ export function App() {
               )}
             </div>
 
-            <h1 className="mt-1 font-serif text-[32px] leading-[1.08] tracking-tight text-[#111110] sm:text-[36px]">
+            <h1 className="mt-1 font-serif text-[32px] leading-[1.08] tracking-tight text-[var(--ink-primary)] sm:text-[36px]">
               {displayTitle}
             </h1>
 
             <div className="mt-2 flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 {activeRoute && (
-                  <p className="text-[13px] leading-relaxed text-[#5E5E58]">
-                    {activeRoute.summary[locale]}
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                    {activeRoute.summary[locale] ?? activeRoute.summary.en}
                   </p>
                 )}
               </div>
@@ -522,6 +563,14 @@ export function App() {
             onRetry={() => setElevNonce((n) => n + 1)}
           />
 
+          {/* SLF Live Avalanche Danger Card */}
+          <AvalancheCard
+            data={avalanche}
+            loading={avalancheLoading}
+            error={avalancheError}
+            onRetry={() => setAvalancheNonce((n) => n + 1)}
+          />
+
           {/* Swiss Public Transport Departures */}
           <TransitBoard
             data={transit}
@@ -535,8 +584,8 @@ export function App() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-[#8A8A82]">{t.footer.attributionPrefix} </span>
-                <span className="font-mono text-[10.5px] text-[#111110]">
-                  © swisstopo · © MeteoSwiss · transport.opendata.ch
+                <span className="font-mono text-[10.5px] text-[var(--ink-primary)]">
+                  © swisstopo · © MeteoSwiss · © SLF (WSL) · transport.opendata.ch
                 </span>
               </div>
               <button

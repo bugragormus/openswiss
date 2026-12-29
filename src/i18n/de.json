@@ -1,0 +1,113 @@
+{
+  "brand": {
+    "title": "OpenSwiss",
+    "subtitle": "Live-Alpentelemetrie"
+  },
+  "nav": {
+    "searchPlaceholder": "Gipfel, Ort oder Station suchen…",
+    "searching": "Suche läuft…",
+    "noResults": "Keine Orte in der Schweiz gefunden.",
+    "trails": "Wanderwege",
+    "trailsOn": "Wanderweg-Overlay an",
+    "trailsOff": "Wanderweg-Overlay aus",
+    "sources": "Quellen",
+    "resetView": "Route einpassen"
+  },
+  "map": {
+    "hint": "Klicken Sie in der Schweiz auf einen beliebigen Punkt für Höhe, Wetter & ÖV",
+    "hintShort": "Tippen zum Prüfen",
+    "outsideSwitzerland": "Ausserhalb der Schweiz. Bitte wählen Sie einen Punkt in der Schweiz.",
+    "customPoint": "Eigener Punkt",
+    "selectedLocation": "Ausgewählter Ort",
+    "coordinates": "Koordinaten",
+    "elevation": "Höhe",
+    "stationPin": "MeteoSchweiz-Station",
+    "transitPin": "Nächste Haltestelle"
+  },
+  "routes": {
+    "label": "Ausgewählte Alpenrouten",
+    "difficulty": "SAC-Skala",
+    "estDuration": "Dauer ca.",
+    "distance": "Distanz",
+    "ascent": "Aufstieg",
+    "descent": "Abstieg",
+    "maxAlt": "Max. Höhe",
+    "minAlt": "Min. Höhe"
+  },
+  "weather": {
+    "title": "Aktuelles Wetter",
+    "station": "Station",
+    "distanceAway": "entfernt",
+    "temp": "Temperatur",
+    "wind": "Wind",
+    "gust": "Böen",
+    "precip": "Niederschl.",
+    "humidity": "Feuchte",
+    "sunshine": "Sonne (10m)",
+    "sunUnit": "min",
+    "pressure": "Luftdruck",
+    "snowDepth": "Schneehöhe",
+    "updated": "Aktualisiert",
+    "tempTrend": "Temperatur- & Windverlauf heute",
+    "noSeries": "Für diese Station sind noch keine Tagesdaten verfügbar.",
+    "loading": "SwissMetNet-Daten werden geladen…",
+    "error": "MeteoSchweiz-Daten konnten nicht geladen werden.",
+    "staleNotice": "Gecachte Daten angezeigt (Quelle vorübergehend nicht erreichbar)",
+    "retry": "Erneut"
+  },
+  "elevation": {
+    "title": "Höhenprofil",
+    "sourceNote": "swisstopo DTM2 / DTM25",
+    "loading": "Höhenprofil wird berechnet…",
+    "error": "Höhenprofil konnte nicht berechnet werden.",
+    "pointPrompt": "Wählen Sie eine Route für das vollständige Höhenprofil.",
+    "pointAlt": "Punkthöhe"
+  },
+  "transit": {
+    "title": "Nächste Abfahrten",
+    "nearestStop": "Nächste Haltestelle",
+    "platform": "Gl.",
+    "onTime": "Pünktlich",
+    "delayed": "Min. spät",
+    "empty": "Keine bevorstehenden Abfahrten gemeldet.",
+    "loading": "Abfahrten werden geladen…",
+    "error": "transport.opendata.ch nicht erreichbar.",
+    "metersAway": "m entf."
+  },
+  "footer": {
+    "attributionPrefix": "Offizielle Open Data:",
+    "license": "MIT-Code · Open-Data-Quellen",
+    "openSources": "Quellen & Cache-Intervalle"
+  },
+  "drawer": {
+    "title": "Offene Datenquellen & Lizenz",
+    "intro": "OpenSwiss basiert vollständig auf kostenlosen, offiziellen Schweizer Open-Government-Daten ohne API-Key. MeteoSchweiz-CSVs werden am Cloudflare-Edge zwischengespeichert.",
+    "swisstopoDesc": "Topografische WMTS-Karte, Wanderweg-Overlay, Höhenabfragen, SearchServer und DTM2/DTM25-Profile.",
+    "meteoswissDesc": "159 automatische SwissMetNet-Stationen im 10-Minuten-Takt inkl. Tagesverlauf.",
+    "transportDesc": "Echtzeit-Abfahrtsanzeigen für SBB, Regionalbahnen, PostAuto und Bergbahnen.",
+    "close": "Schliessen",
+    "cadence": "Cache-Intervall",
+    "edge10m": "10 Min. Edge-Cache (VQHA80.csv)",
+    "edge24h": "CloudFront + 10 Std. Client-Cache",
+    "edge60s": "60 Sek. Client-Cache"
+  },
+  "share": {
+    "button": "9:16 Teilen",
+    "title": "9:16 Karte exportieren",
+    "subtitle": "Bereit für Reels, Stories, Shorts & X.",
+    "download": "PNG laden",
+    "shareBtn": "Teilen"
+  },
+  "avalanche": {
+    "title": "Lawinengefahr",
+    "level1": "Gering",
+    "level2": "Mässig",
+    "level3": "Erheblich",
+    "level4": "Gross",
+    "level5": "Sehr gross",
+    "validUntil": "Gültig bis",
+    "officialBulletin": "Offizielles SLF-Bulletin",
+    "noCoverage": "Kein aktives SLF-Bulletin für diesen Ort.",
+    "error": "SLF-Lawinenbulletin konnte nicht geladen werden."
+  }
+}

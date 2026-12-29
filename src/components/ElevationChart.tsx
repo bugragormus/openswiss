@@ -58,7 +58,7 @@ export function ElevationChart({
     chart && hoverIdx !== null && chart.coords[hoverIdx] ? chart.coords[hoverIdx] : null;
 
   return (
-    <section className="rounded-lg border border-[#E3E3DC] bg-white p-4">
+    <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Mountain className="h-3.5 w-3.5 text-[#5E5E58]" />
@@ -92,7 +92,7 @@ export function ElevationChart({
         </div>
       ) : chart && profile ? (
         <>
-          <div className="mb-3 grid grid-cols-4 divide-x divide-[#EFEFEA] rounded-md border border-[#EFEFEA] bg-[#F7F7F5]/60 py-2">
+          <div className="mb-3 grid grid-cols-4 divide-x divide-[var(--bg-subtle)] rounded-md border border-[var(--bg-subtle)] bg-[var(--bg-canvas)]/70 py-2">
             <div className="px-2">
               <div className="text-[10px] uppercase tracking-wider text-[#8A8A82]">
                 {t.routes.distance}

@@ -97,5 +97,17 @@
     "subtitle": "Reels, Story, Shorts ve X için hazır.",
     "download": "PNG İndir",
     "shareBtn": "Paylaş"
+  },
+  "avalanche": {
+    "title": "Çığ Tehlikesi",
+    "level1": "Düşük",
+    "level2": "Orta",
+    "level3": "Belirgin",
+    "level4": "Yüksek",
+    "level5": "Çok Yüksek",
+    "validUntil": "Geçerlilik",
+    "officialBulletin": "Resmi SLF bülteni",
+    "noCoverage": "Bu konum için aktif SLF çığ bülteni bulunmuyor.",
+    "error": "SLF çığ bülteni yüklenemedi."
   }
 }

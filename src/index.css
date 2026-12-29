@@ -19,12 +19,25 @@
   --accent-swiss: #D52B1E;
 }
 
+html[data-theme="dark"] {
+  --bg-canvas: #090A0C;
+  --bg-surface: #121418;
+  --bg-subtle: #1B1E24;
+  --border-hairline: #23262D;
+  --border-strong: #373C47;
+  --ink-primary: #F5F5F2;
+  --ink-secondary: #A6A9B0;
+  --ink-muted: #707580;
+  --accent-swiss: #D52B1E;
+}
+
 html,
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .tabular-nums {

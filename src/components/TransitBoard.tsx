@@ -13,7 +13,7 @@ export function TransitBoard({ data, loading, error, onRetry }: TransitBoardProp
   const { t, dateLocale } = useI18n();
 
   return (
-    <section className="rounded-lg border border-[#E3E3DC] bg-white p-4">
+    <section className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <TrainFront className="h-3.5 w-3.5 text-[#5E5E58]" />
@@ -50,7 +50,7 @@ export function TransitBoard({ data, loading, error, onRetry }: TransitBoardProp
       ) : !data || data.departures.length === 0 ? (
         <p className="text-xs text-[#8A8A82]">{t.transit.empty}</p>
       ) : (
-        <ul className="divide-y divide-[#EFEFEA]">
+        <ul className="divide-y divide-[var(--bg-subtle)]">
           {data.departures.map((dep, idx) => {
             const depDate = new Date(dep.departureIso);
             const timeLabel = Number.isNaN(depDate.getTime())
@@ -71,7 +71,7 @@ export function TransitBoard({ data, loading, error, onRetry }: TransitBoardProp
                     {badge}
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate font-medium text-[#111110]">{dep.to}</div>
+                    <div className="truncate font-medium text-[var(--ink-primary)]">{dep.to}</div>
                     <div className="font-mono text-[10px] text-[#8A8A82]">
                       {dep.platform ? `${t.transit.platform} ${dep.platform}` : dep.operator}
                     </div>
@@ -79,7 +79,7 @@ export function TransitBoard({ data, loading, error, onRetry }: TransitBoardProp
                 </div>
 
                 <div className="shrink-0 text-right font-mono tabular-nums">
-                  <div className="text-[13px] font-semibold text-[#111110]">{timeLabel}</div>
+                  <div className="text-[13px] font-semibold text-[var(--ink-primary)]">{timeLabel}</div>
                   {dep.delayMin > 0 ? (
                     <div className="text-[10px] font-medium text-[#B45309]">
                       +{dep.delayMin} {t.transit.delayed}
