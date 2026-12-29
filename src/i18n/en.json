@@ -1,0 +1,92 @@
+{
+  "brand": {
+    "title": "OpenSwiss",
+    "subtitle": "Live Alpine Telemetry"
+  },
+  "nav": {
+    "searchPlaceholder": "Search peak, town, or station…",
+    "searching": "Searching…",
+    "noResults": "No Swiss locations found.",
+    "trails": "Trails",
+    "trailsOn": "Hiking overlay on",
+    "trailsOff": "Hiking overlay off",
+    "sources": "Sources",
+    "resetView": "Fit route"
+  },
+  "map": {
+    "hint": "Click anywhere in Switzerland to inspect elevation, weather & transit",
+    "outsideSwitzerland": "Outside Switzerland. Please select a point within Swiss borders.",
+    "customPoint": "Custom point",
+    "selectedLocation": "Selected location",
+    "coordinates": "Coordinates",
+    "elevation": "Elevation",
+    "stationPin": "MeteoSwiss station",
+    "transitPin": "Nearest transit"
+  },
+  "routes": {
+    "label": "Curated Alpine Routes",
+    "difficulty": "SAC scale",
+    "estDuration": "Est. duration",
+    "distance": "Distance",
+    "ascent": "Ascent",
+    "descent": "Descent",
+    "maxAlt": "Peak alt",
+    "minAlt": "Low alt"
+  },
+  "weather": {
+    "title": "Live Weather",
+    "station": "Station",
+    "distanceAway": "away",
+    "temp": "Temperature",
+    "wind": "Wind",
+    "gust": "Gust",
+    "precip": "Precip (10m)",
+    "humidity": "Humidity",
+    "sunshine": "Sunshine (10m)",
+    "pressure": "Pressure",
+    "snowDepth": "Snow depth",
+    "updated": "Updated",
+    "todayTrend": "Today's Temperature & Wind Trend",
+    "noSeries": "Intraday series not available for this station yet.",
+    "loading": "Loading SwissMetNet telemetry…",
+    "error": "Could not load live MeteoSwiss data.",
+    "staleNotice": "Showing cached snapshot (upstream temporarily unreachable)",
+    "retry": "Retry"
+  },
+  "elevation": {
+    "title": "Elevation Profile",
+    "sourceNote": "swisstopo DTM2 / DTM25",
+    "loading": "Computing elevation profile…",
+    "error": "Could not compute elevation profile.",
+    "pointPrompt": "Select a curated route to inspect its full elevation profile.",
+    "pointAlt": "Point elevation"
+  },
+  "transit": {
+    "title": "Next Departures",
+    "nearestStop": "Nearest stop",
+    "platform": "Pl.",
+    "onTime": "On time",
+    "delayed": "late",
+    "empty": "No upcoming departures reported for this stop.",
+    "loading": "Loading live departures…",
+    "error": "Could not reach transport.opendata.ch.",
+    "metersAway": "m away"
+  },
+  "footer": {
+    "attributionPrefix": "Official open data:",
+    "license": "MIT Code · Open Data Attribution",
+    "openSources": "View data sources & refresh cadence"
+  },
+  "drawer": {
+    "title": "Open Data Sources & Attribution",
+    "intro": "OpenSwiss runs entirely on free, official, zero-API-key Swiss open government data. MeteoSwiss CSV feeds are cached at the Cloudflare edge to respect upstream limits.",
+    "swisstopoDesc": "Topographic WMTS basemap, official hiking trails overlay, height queries, SearchServer, and DTM2/DTM25 elevation profiles.",
+    "meteoswissDesc": "159 automatic SwissMetNet weather stations updated every 10 minutes, plus intraday temperature, wind, and snow series.",
+    "transportDesc": "Real-time SBB, regional rail, PostAuto, and cableway departure boards across Switzerland.",
+    "close": "Close",
+    "cadence": "Cache cadence",
+    "edge10m": "10 min edge cache (VQHA80.csv)",
+    "edge24h": "CloudFront + 10 hr client cache",
+    "edge60s": "60 sec client cache"
+  }
+}

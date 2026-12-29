@@ -1,0 +1,92 @@
+{
+  "brand": {
+    "title": "OpenSwiss",
+    "subtitle": "Canlı Alp Telemetrisi"
+  },
+  "nav": {
+    "searchPlaceholder": "Zirve, şehir veya istasyon ara…",
+    "searching": "Aranıyor…",
+    "noResults": "İsviçre içinde sonuç bulunamadı.",
+    "trails": "Rotalar",
+    "trailsOn": "Yürüyüş katmanı açık",
+    "trailsOff": "Yürüyüş katmanı kapalı",
+    "sources": "Kaynaklar",
+    "resetView": "Rotayı sığdır"
+  },
+  "map": {
+    "hint": "Rakım, hava ve ulaşım görmek için haritada İsviçre içinde herhangi bir noktaya tıklayın",
+    "outsideSwitzerland": "İsviçre sınırları dışında. Lütfen İsviçre içinde bir nokta seçin.",
+    "customPoint": "Özel nokta",
+    "selectedLocation": "Seçili konum",
+    "coordinates": "Koordinat",
+    "elevation": "Rakım",
+    "stationPin": "MeteoSwiss istasyonu",
+    "transitPin": "En yakın durak"
+  },
+  "routes": {
+    "label": "Seçkin Alp Rotaları",
+    "difficulty": "SAC zorluk",
+    "estDuration": "Tahmini süre",
+    "distance": "Mesafe",
+    "ascent": "Çıkış",
+    "descent": "İniş",
+    "maxAlt": "Zirve",
+    "minAlt": "En düşük"
+  },
+  "weather": {
+    "title": "Canlı Hava Durumu",
+    "station": "İstasyon",
+    "distanceAway": "uzaklıkta",
+    "temp": "Sıcaklık",
+    "wind": "Rüzgar",
+    "gust": "Hamle",
+    "precip": "Yağış (10dk)",
+    "humidity": "Nem",
+    "sunshine": "Güneş (10dk)",
+    "pressure": "Basınç",
+    "snowDepth": "Kar kalınlığı",
+    "updated": "Güncelleme",
+    "todayTrend": "Gün İçi Sıcaklık ve Rüzgar Eğilimi",
+    "noSeries": "Bu istasyon için henüz gün içi seri bulunmuyor.",
+    "loading": "SwissMetNet verileri yükleniyor…",
+    "error": "Canlı MeteoSwiss verisi alınamadı.",
+    "staleNotice": "Önbellekteki son veri gösteriliyor (kaynağa geçici olarak ulaşılamıyor)",
+    "retry": "Tekrar dene"
+  },
+  "elevation": {
+    "title": "Yükseklik Profili",
+    "sourceNote": "swisstopo DTM2 / DTM25",
+    "loading": "Yükseklik profili hesaplanıyor…",
+    "error": "Yükseklik profili hesaplanamadı.",
+    "pointPrompt": "Tam yükseklik profilini görmek için seçkin bir rota seçin.",
+    "pointAlt": "Nokta rakımı"
+  },
+  "transit": {
+    "title": "Sonraki Kalkışlar",
+    "nearestStop": "En yakın durak",
+    "platform": "Peron",
+    "onTime": "Zamanında",
+    "delayed": "dk gecikme",
+    "empty": "Bu durak için yaklaşan kalkış bildirilmedi.",
+    "loading": "Canlı kalkışlar yükleniyor…",
+    "error": "transport.opendata.ch servisine ulaşılamadı.",
+    "metersAway": "m uzaklıkta"
+  },
+  "footer": {
+    "attributionPrefix": "Resmi açık veri:",
+    "license": "MIT Kod · Açık Veri Atıfı",
+    "openSources": "Veri kaynakları ve önbellek bilgisi"
+  },
+  "drawer": {
+    "title": "Açık Veri Kaynakları ve Atıf",
+    "intro": "OpenSwiss tamamen ücretsiz, resmi ve API anahtarı gerektirmeyen İsviçre açık kamu verileriyle çalışır. MeteoSwiss CSV dosyaları kaynak limitlerine saygılı olmak için Cloudflare edge üzerinde önbelleklenir.",
+    "swisstopoDesc": "Topoğrafik WMTS harita altlığı, resmi yürüyüş rotaları katmanı, rakım sorgusu, SearchServer ve DTM2/DTM25 yükseklik profilleri.",
+    "meteoswissDesc": "10 dakikada bir güncellenen 159 otomatik SwissMetNet meteoroloji istasyonu ve gün içi sıcaklık, rüzgar, kar serileri.",
+    "transportDesc": "İsviçre genelinde canlı SBB, bölgesel tren, PostAuto ve teleferik kalkış panoları.",
+    "close": "Kapat",
+    "cadence": "Önbellek süresi",
+    "edge10m": "10 dk edge önbellek (VQHA80.csv)",
+    "edge24h": "CloudFront + 10 saat istemci önbellek",
+    "edge60s": "60 sn istemci önbellek"
+  }
+}

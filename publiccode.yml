@@ -1,0 +1,63 @@
+publiccodeYmlVersion: "0.2"
+name: OpenSwiss
+url: "https://github.com/bugragormus/openswiss"
+landingURL: "https://openswiss.bugragormus.dev"
+softwareVersion: "1.0.0"
+releaseDate: "2026-12-29"
+platforms:
+  - web
+categories:
+  - data-visualization
+  - geographic-information-systems
+  - travel
+usedBy:
+  - Independent civic-tech portfolio
+developmentStatus: stable
+softwareType: standalone/web
+intendedAudience:
+  scope:
+    - tourism
+    - environment
+    - transportation
+description:
+  en:
+    localisedName: OpenSwiss
+    shortDescription: Live Swiss alpine weather, swisstopo elevation profiles, and public transport departures.
+    longDescription: >
+      OpenSwiss combines three official zero-API-key Swiss open government data
+      sources — swisstopo topographic maps and elevation APIs, MeteoSwiss
+      SwissMetNet 10-minute weather station feeds, and transport.opendata.ch
+      public transit departures — into a fast, mobile-first bilingual web app.
+    features:
+      - Interactive swisstopo topographic map with hiking trails overlay
+      - Live elevation profile calculation via profile.json
+      - Nearest MeteoSwiss SwissMetNet weather station & intraday series
+      - Real-time SBB/cableway departure boards
+      - English and Turkish UI with edge caching
+  tr:
+    localisedName: OpenSwiss
+    shortDescription: Canlı İsviçre Alpleri hava durumu, swisstopo yükseklik profilleri ve toplu taşıma kalkışları.
+    longDescription: >
+      OpenSwiss, API anahtarı gerektirmeyen üç resmi İsviçre açık veri
+      kaynağını (swisstopo, MeteoSwiss SwissMetNet ve transport.opendata.ch)
+      hızlı, mobil uyumlu ve iki dilli bir web uygulamasında birleştirir.
+    features:
+      - Resmi swisstopo topoğrafik haritası ve yürüyüş rotaları katmanı
+      - profile.json ile canlı yükseklik profili
+      - En yakın MeteoSwiss istasyonu ve gün içi trend grafiği
+      - Canlı tren/teleferik kalkış panosu
+      - İngilizce ve Türkçe arayüz
+legal:
+  license: MIT
+  mainCopyrightOwner: Buğra Görmüş
+  repoOwner: bugragormus
+maintenance:
+  type: community
+  contacts:
+    - name: Buğra Görmüş
+      email: hi@bugragormus.dev
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - en
+    - tr

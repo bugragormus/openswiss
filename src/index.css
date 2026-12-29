@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --bg-canvas: #F7F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFEFEA;
+  --border-hairline: #E3E3DC;
+  --border-strong: #C8C8BE;
+  --ink-primary: #111110;
+  --ink-secondary: #5E5E58;
+  --ink-muted: #8A8A82;
+  --accent-swiss: #D52B1E;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Crisp Swiss styling for MapLibre controls */
+.maplibregl-ctrl-group {
+  border-radius: 6px !important;
+  border: 1px solid #E3E3DC !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 16, 0.06) !important;
+  background: #FFFFFF !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(247, 247, 245, 0.88) !important;
+  color: #5E5E58 !important;
+  font-size: 10px !important;
+  font-family: var(--font-mono) !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 4px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #111110 !important;
+}
