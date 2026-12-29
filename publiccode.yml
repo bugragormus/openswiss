@@ -2,7 +2,7 @@ publiccodeYmlVersion: "0.2"
 name: OpenSwiss
 url: "https://github.com/bugragormus/openswiss"
 landingURL: "https://openswiss.bugragormus.dev"
-softwareVersion: "1.0.0"
+softwareVersion: "2.0.0"
 releaseDate: "2026-12-29"
 platforms:
   - web
@@ -22,31 +22,76 @@ intendedAudience:
 description:
   en:
     localisedName: OpenSwiss
-    shortDescription: Live Swiss alpine weather, swisstopo elevation profiles, and public transport departures.
+    shortDescription: Live Swiss alpine weather, swisstopo elevation profiles, SLF avalanche danger, and transit departures.
     longDescription: >
-      OpenSwiss combines three official zero-API-key Swiss open government data
+      OpenSwiss combines four official zero-API-key Swiss open government data
       sources — swisstopo topographic maps and elevation APIs, MeteoSwiss
-      SwissMetNet 10-minute weather station feeds, and transport.opendata.ch
-      public transit departures — into a fast, mobile-first bilingual web app.
+      SwissMetNet 10-minute weather station feeds, SLF (WSL) live avalanche
+      bulletins, and transport.opendata.ch public transit departures — into a
+      fast, mobile-first 5-language web app with 9:16 PNG share cards.
     features:
       - Interactive swisstopo topographic map with hiking trails overlay
       - Live elevation profile calculation via profile.json
       - Nearest MeteoSwiss SwissMetNet weather station & intraday series
+      - Edge point-in-polygon SLF (WSL) avalanche danger bulletins
       - Real-time SBB/cableway departure boards
-      - English and Turkish UI with edge caching
+      - 9:16 vertical telemetry PNG card export
+      - English, Turkish, German, French, and Italian UI with light/dark themes
   tr:
     localisedName: OpenSwiss
-    shortDescription: Canlı İsviçre Alpleri hava durumu, swisstopo yükseklik profilleri ve toplu taşıma kalkışları.
+    shortDescription: Canlı İsviçre Alpleri hava durumu, swisstopo yükseklik profilleri, SLF çığ tehlikesi ve toplu taşıma.
     longDescription: >
-      OpenSwiss, API anahtarı gerektirmeyen üç resmi İsviçre açık veri
-      kaynağını (swisstopo, MeteoSwiss SwissMetNet ve transport.opendata.ch)
-      hızlı, mobil uyumlu ve iki dilli bir web uygulamasında birleştirir.
+      OpenSwiss, API anahtarı gerektirmeyen dört resmi İsviçre açık veri
+      kaynağını (swisstopo, MeteoSwiss SwissMetNet, SLF çığ bülteni ve
+      transport.opendata.ch) hızlı, mobil uyumlu ve 5 dilli bir web
+      uygulamasında birleştirir.
     features:
       - Resmi swisstopo topoğrafik haritası ve yürüyüş rotaları katmanı
       - profile.json ile canlı yükseklik profili
       - En yakın MeteoSwiss istasyonu ve gün içi trend grafiği
+      - Edge tabanlı canlı SLF (WSL) çığ tehlikesi bülteni
       - Canlı tren/teleferik kalkış panosu
-      - İngilizce ve Türkçe arayüz
+      - 9:16 dikey paylaşım kartı (PNG) dışa aktarma
+      - EN, TR, DE, FR ve IT arayüz + açık/koyu mod
+  de:
+    localisedName: OpenSwiss
+    shortDescription: Live-Alpenwetter, swisstopo-Höhenprofile, SLF-Lawinenbulletin und ÖV-Abfahrten.
+    longDescription: >
+      OpenSwiss vereint vier offizielle Schweizer Open-Government-Datenquellen
+      ohne API-Key (swisstopo, MeteoSchweiz SwissMetNet, SLF und
+      transport.opendata.ch) in einer schnellen, mehrsprachigen Web-App.
+    features:
+      - Interaktive swisstopo-Karte mit Wanderweg-Overlay
+      - Live-Höhenprofile via profile.json
+      - Nächste SwissMetNet-Station inkl. Tagesverlauf
+      - Live SLF-Lawinenbulletin per Edge-Abfrage
+      - Echtzeit-Abfahrten (SBB, PostAuto, Bergbahnen)
+  fr:
+    localisedName: OpenSwiss
+    shortDescription: Météo alpine, profils swisstopo, danger d'avalanche SLF et départs CFF en direct.
+    longDescription: >
+      OpenSwiss réunit quatre sources officielles suisses de données ouvertes
+      sans clé API (swisstopo, MétéoSuisse SwissMetNet, SLF et
+      transport.opendata.ch) dans une application web rapide et multilingue.
+    features:
+      - Carte topographique swisstopo avec calque des sentiers
+      - Profil altimétrique en direct via profile.json
+      - Station SwissMetNet la plus proche et tendance du jour
+      - Bulletin d'avalanche SLF en direct
+      - Départs en temps réel (CFF, CarPostal, remontées)
+  it:
+    localisedName: OpenSwiss
+    shortDescription: Meteo alpina live, profili swisstopo, pericolo valanghe SLF e partenze FFS.
+    longDescription: >
+      OpenSwiss integra quattro fonti ufficiali svizzere di dati aperti senza
+      API key (swisstopo, MeteoSvizzera SwissMetNet, SLF e
+      transport.opendata.ch) in una web app veloce e multilingue.
+    features:
+      - Mappa topografica swisstopo con sentieri ufficiali
+      - Profilo altimetrico live via profile.json
+      - Stazione SwissMetNet più vicina con andamento odierno
+      - Bollettino valanghe SLF live
+      - Partenze in tempo reale (FFS, AutoPostale, funivie)
 legal:
   license: MIT
   mainCopyrightOwner: Buğra Görmüş
@@ -61,3 +106,6 @@ localisation:
   availableLanguages:
     - en
     - tr
+    - de
+    - fr
+    - it
