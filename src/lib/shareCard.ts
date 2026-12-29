@@ -39,6 +39,177 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function lonToWorldX(lon: number, zoom: number): number {
+  return ((lon + 180) / 360) * 256 * Math.pow(2, zoom);
+}
+
+function latToWorldY(lat: number, zoom: number): number {
+  const sin = Math.sin((lat * Math.PI) / 180);
+  const y = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+  return y * 256 * Math.pow(2, zoom);
+}
+
+function loadCorsImage(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function drawMiniTopoMap(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  route: CuratedRoute | null,
+  station: MeteoStationSnapshot | null,
+) {
+  ctx.save();
+  drawRoundedRect(ctx, x, y, w, h, 20);
+  ctx.clip();
+
+  ctx.fillStyle = '#E8E8E2';
+  ctx.fillRect(x, y, w, h);
+
+  const pts = route?.waypoints ?? (station ? [{ lat: station.lat, lon: station.lon }] : []);
+  if (pts.length === 0) {
+    ctx.restore();
+    return;
+  }
+
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+  for (const p of pts) {
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+    if (p.lon < minLon) minLon = p.lon;
+    if (p.lon > maxLon) maxLon = p.lon;
+  }
+
+  // Pick optimal swisstopo WMTS zoom level so the route fills the card cleanly
+  let zoom = 13;
+  if (pts.length >= 2) {
+    for (let z = 14; z >= 10; z--) {
+      const spanX = lonToWorldX(maxLon, z) - lonToWorldX(minLon, z);
+      const spanY = latToWorldY(minLat, z) - latToWorldY(maxLat, z);
+      if (spanX <= w * 0.72 && spanY <= h * 0.68) {
+        zoom = z;
+        break;
+      }
+    }
+  } else {
+    zoom = 12;
+  }
+
+  const centerX = (lonToWorldX(minLon, zoom) + lonToWorldX(maxLon, zoom)) / 2;
+  const centerY = (latToWorldY(minLat, zoom) + latToWorldY(maxLat, zoom)) / 2;
+  const originX = centerX - w / 2;
+  const originY = centerY - h / 2;
+
+  const tileMinX = Math.floor(originX / 256);
+  const tileMaxX = Math.floor((originX + w) / 256);
+  const tileMinY = Math.floor(originY / 256);
+  const tileMaxY = Math.floor((originY + h) / 256);
+
+  const jobs: Array<Promise<void>> = [];
+  for (let tx = tileMinX; tx <= tileMaxX; tx++) {
+    for (let ty = tileMinY; ty <= tileMaxY; ty++) {
+      const dx = x + tx * 256 - originX;
+      const dy = y + ty * 256 - originY;
+      const baseUrl = `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/${zoom}/${tx}/${ty}.jpeg`;
+      const trailUrl = `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swisstlm3d-wanderwege/default/current/3857/${zoom}/${tx}/${ty}.png`;
+      jobs.push(
+        Promise.all([loadCorsImage(baseUrl), loadCorsImage(trailUrl)]).then(([baseImg, trailImg]) => {
+          if (baseImg) ctx.drawImage(baseImg, dx, dy, 256, 256);
+          if (trailImg) {
+            ctx.globalAlpha = 0.85;
+            ctx.drawImage(trailImg, dx, dy, 256, 256);
+            ctx.globalAlpha = 1;
+          }
+        }),
+      );
+    }
+  }
+
+  await Promise.all(jobs);
+
+  // Subtle vignette/tint for crisp route contrast
+  ctx.fillStyle = 'rgba(247, 247, 245, 0.08)';
+  ctx.fillRect(x, y, w, h);
+
+  // Draw crisp real trail polyline in Swiss Signal Red
+  if (pts.length >= 2) {
+    ctx.beginPath();
+    pts.forEach((p, idx) => {
+      const px = x + lonToWorldX(p.lon, zoom) - originX;
+      const py = y + latToWorldY(p.lat, zoom) - originY;
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = 11;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#D52B1E';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Start & end markers
+    const start = pts[0];
+    const end = pts[pts.length - 1];
+    [
+      { p: start, fill: '#D52B1E' },
+      { p: end, fill: '#111110' },
+    ].forEach(({ p, fill }) => {
+      const px = x + lonToWorldX(p.lon, zoom) - originX;
+      const py = y + latToWorldY(p.lat, zoom) - originY;
+      ctx.beginPath();
+      ctx.arc(px, py, 10, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+    });
+  } else if (pts.length === 1) {
+    const px = x + lonToWorldX(pts[0].lon, zoom) - originX;
+    const py = y + latToWorldY(pts[0].lat, zoom) - originY;
+    ctx.beginPath();
+    ctx.arc(px, py, 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#D52B1E';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+  }
+
+  // Small crisp swisstopo badge in corner
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  drawRoundedRect(ctx, x + w - 196, y + h - 46, 178, 30, 6);
+  ctx.fill();
+  ctx.fillStyle = '#111110';
+  ctx.font = '500 15px "Geist Mono", ui-monospace, Menlo, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('© swisstopo WMTS', x + w - 107, y + h - 25);
+  ctx.textAlign = 'left';
+
+  ctx.restore();
+
+  // Outer hairline border
+  ctx.strokeStyle = '#E3E3DC';
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, x, y, w, h, 20);
+  ctx.stroke();
+}
+
 export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Blob> {
   if (document.fonts?.ready) {
     await document.fonts.ready;
@@ -61,80 +232,59 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
   ctx.fillStyle = '#F7F7F5';
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle architectural grid frame
+  // Subtle architectural frame
   ctx.strokeStyle = '#E3E3DC';
   ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, W - 96, H - 96);
+  ctx.strokeRect(42, 42, W - 84, H - 84);
 
-  // Top bar: Swiss Cross + Brand + Timestamp
-  const padX = 96;
+  const padX = 84;
+  const cardW = W - padX * 2;
+
+  // Header: Swiss Cross + Brand + Date
   ctx.fillStyle = '#D52B1E';
-  drawRoundedRect(ctx, padX, 112, 48, 48, 8);
+  drawRoundedRect(ctx, padX, 92, 42, 42, 8);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(padX + 19, 121, 10, 30);
-  ctx.fillRect(padX + 9, 131, 30, 10);
+  ctx.fillRect(padX + 17, 100, 8, 26);
+  ctx.fillRect(padX + 8, 109, 26, 8);
 
   ctx.fillStyle = '#111110';
-  ctx.font = `600 30px ${sans}`;
-  ctx.fillText('OpenSwiss', padX + 66, 146);
+  ctx.font = `600 28px ${sans}`;
+  ctx.fillText('OpenSwiss', padX + 58, 123);
 
   ctx.fillStyle = '#8A8A82';
-  ctx.font = `500 22px ${mono}`;
+  ctx.font = `500 20px ${mono}`;
   ctx.textAlign = 'right';
   const dateStr = new Date().toLocaleDateString(isTr ? 'tr-TR' : 'en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
-  ctx.fillText(dateStr.toUpperCase(), W - padX, 145);
+  ctx.fillText(dateStr.toUpperCase(), W - padX, 122);
   ctx.textAlign = 'left';
 
-  // Hairline rule
-  ctx.strokeStyle = '#E3E3DC';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(padX, 198);
-  ctx.lineTo(W - padX, 198);
-  ctx.stroke();
-
-  // Route kicker
+  // Route Kicker + Display Title
   ctx.fillStyle = '#D52B1E';
   ctx.beginPath();
-  ctx.arc(padX + 8, 268, 7, 0, Math.PI * 2);
+  ctx.arc(padX + 7, 186, 6, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#5E5E58';
-  ctx.font = `500 24px ${mono}`;
-  ctx.fillText(payload.subtitle.toUpperCase(), padX + 28, 276);
+  ctx.font = `500 21px ${mono}`;
+  ctx.fillText(payload.subtitle.toUpperCase(), padX + 24, 193);
 
-  // Display Title
   ctx.fillStyle = '#111110';
-  ctx.font = `400 84px ${serif}`;
-  const titleWords = payload.title.split(' ');
-  const lines: string[] = [];
-  let current = '';
-  for (const word of titleWords) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width > W - padX * 2) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
-    }
-  }
-  if (current) lines.push(current);
+  ctx.font = `400 72px ${serif}`;
+  ctx.fillText(payload.title, padX, 272, cardW);
 
-  let y = 376;
-  for (const line of lines.slice(0, 2)) {
-    ctx.fillText(line, padX, y);
-    y += 92;
-  }
+  // REAL stitched swisstopo mini topographic map + trail polyline
+  const mapTop = 304;
+  const mapH = 490;
+  await drawMiniTopoMap(ctx, padX, mapTop, cardW, mapH, payload.route, payload.station);
 
   // Hero Weather Card
-  const weatherTop = y + 36;
-  const cardW = W - padX * 2;
-  const weatherH = 440;
+  const weatherTop = mapTop + mapH + 28;
+  const weatherH = 330;
   ctx.fillStyle = '#FFFFFF';
   drawRoundedRect(ctx, padX, weatherTop, cardW, weatherH, 20);
   ctx.fill();
@@ -142,66 +292,42 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = '#D52B1E';
-  ctx.beginPath();
-  ctx.arc(padX + 48, weatherTop + 54, 7, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#5E5E58';
-  ctx.font = `600 22px ${sans}`;
-  ctx.fillText(isTr ? 'CANLI HAVA DURUMU' : 'LIVE WEATHER', padX + 68, weatherTop + 62);
-
   if (payload.station) {
-    ctx.fillStyle = '#8A8A82';
-    ctx.font = `500 22px ${mono}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(
-      `${payload.station.abbr} · ${payload.station.elevation} M`,
-      W - padX - 44,
-      weatherTop + 62,
-    );
-    ctx.textAlign = 'left';
-
     const tempStr =
       payload.station.temperature !== null ? `${payload.station.temperature.toFixed(1)}°` : '—';
     ctx.fillStyle = '#111110';
-    ctx.font = `600 148px ${mono}`;
-    ctx.fillText(tempStr, padX + 44, weatherTop + 216);
+    ctx.font = `600 120px ${mono}`;
+    ctx.fillText(tempStr, padX + 40, weatherTop + 146);
 
+    ctx.fillStyle = '#8A8A82';
+    ctx.font = `500 20px ${mono}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`${payload.station.abbr} · ${payload.station.elevation} M`, W - padX - 40, weatherTop + 60);
     ctx.fillStyle = '#5E5E58';
-    ctx.font = `500 28px ${sans}`;
-    const stationMeta = `${payload.station.name}${
-      payload.station.canton ? ` (${payload.station.canton})` : ''
-    }${payload.distanceKm !== null ? ` · ${payload.distanceKm.toFixed(1)} km` : ''}`;
-    ctx.fillText(stationMeta, padX + 48, weatherTop + 266);
+    ctx.font = `500 26px ${sans}`;
+    ctx.fillText(
+      `${payload.station.name}${payload.distanceKm !== null ? ` · ${payload.distanceKm.toFixed(1)} km` : ''}`,
+      W - padX - 40,
+      weatherTop + 104,
+    );
+    ctx.textAlign = 'left';
 
     // 4-cell metrics strip
-    const metricsY = weatherTop + 310;
-    const cellW = (cardW - 88) / 4;
+    const metricsY = weatherTop + 206;
+    const cellW = (cardW - 80) / 4;
     const metrics = [
       {
         label: isTr ? 'RÜZGAR' : 'WIND',
-        val:
-          payload.station.windSpeed !== null
-            ? `${payload.station.windSpeed.toFixed(0)} km/h`
-            : '—',
+        val: payload.station.windSpeed !== null ? `${payload.station.windSpeed.toFixed(0)} km/h` : '—',
         sub: windDegreesToCompass(payload.station.windDirection),
       },
       {
         label: isTr ? 'HAMLE' : 'GUST',
-        val:
-          payload.station.windGust !== null
-            ? `${payload.station.windGust.toFixed(0)} km/h`
-            : '—',
-        sub: '',
+        val: payload.station.windGust !== null ? `${payload.station.windGust.toFixed(0)} km/h` : '—',
       },
       {
         label: isTr ? 'YAĞIŞ' : 'PRECIP',
-        val:
-          payload.station.precipitation !== null
-            ? `${payload.station.precipitation.toFixed(1)} mm`
-            : '—',
-        sub: '',
+        val: payload.station.precipitation !== null ? `${payload.station.precipitation.toFixed(1)} mm` : '—',
       },
       {
         label: isTr ? 'GÜNEŞ' : 'SUN (10M)',
@@ -209,33 +335,31 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
           payload.station.sunshine !== null
             ? `${payload.station.sunshine.toFixed(0)} ${isTr ? 'dk' : 'min'}`
             : '—',
-        sub: '',
       },
     ];
 
     metrics.forEach((m, i) => {
-      const cx = padX + 44 + i * cellW;
+      const cx = padX + 40 + i * cellW;
       if (i > 0) {
         ctx.strokeStyle = '#EFEFEA';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(cx - 12, metricsY);
-        ctx.lineTo(cx - 12, metricsY + 86);
+        ctx.lineTo(cx - 12, metricsY + 80);
         ctx.stroke();
       }
       ctx.fillStyle = '#8A8A82';
-      ctx.font = `500 18px ${mono}`;
-      ctx.fillText(m.label, cx, metricsY + 26);
-
+      ctx.font = `500 17px ${mono}`;
+      ctx.fillText(m.label, cx, metricsY + 24);
       ctx.fillStyle = '#111110';
-      ctx.font = `600 30px ${mono}`;
-      ctx.fillText(m.val, cx, metricsY + 68);
+      ctx.font = `600 28px ${mono}`;
+      ctx.fillText(m.val, cx, metricsY + 64);
     });
   }
 
   // Elevation Profile Card
-  const elevTop = weatherTop + weatherH + 36;
-  const elevH = 420;
+  const elevTop = weatherTop + weatherH + 28;
+  const elevH = 340;
   ctx.fillStyle = '#FFFFFF';
   drawRoundedRect(ctx, padX, elevTop, cardW, elevH, 20);
   ctx.fill();
@@ -244,14 +368,8 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
   ctx.stroke();
 
   ctx.fillStyle = '#5E5E58';
-  ctx.font = `600 22px ${sans}`;
-  ctx.fillText(isTr ? 'YÜKSEKLİK PROFİLİ' : 'ELEVATION PROFILE', padX + 44, elevTop + 58);
-
-  ctx.fillStyle = '#8A8A82';
-  ctx.font = `500 20px ${mono}`;
-  ctx.textAlign = 'right';
-  ctx.fillText('SWISSTOPO DTM2 / DTM25', W - padX - 44, elevTop + 58);
-  ctx.textAlign = 'left';
+  ctx.font = `600 20px ${sans}`;
+  ctx.fillText(isTr ? 'YÜKSEKLİK PROFİLİ' : 'ELEVATION PROFILE', padX + 40, elevTop + 50);
 
   if (payload.profile && payload.profile.samples.length >= 2) {
     const p = payload.profile;
@@ -261,35 +379,24 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
       { l: isTr ? 'İNİŞ' : 'DESCENT', v: `-${p.descentM} m` },
       { l: isTr ? 'ZİRVE' : 'PEAK', v: `${p.maxElevation} m` },
     ];
-    const statW = (cardW - 88) / 4;
+    const statW = (cardW - 80) / 4;
     stats.forEach((s, i) => {
-      const sx = padX + 44 + i * statW;
+      const sx = padX + 40 + i * statW;
       ctx.fillStyle = '#8A8A82';
-      ctx.font = `500 18px ${mono}`;
-      ctx.fillText(s.l, sx, elevTop + 114);
+      ctx.font = `500 17px ${mono}`;
+      ctx.fillText(s.l, sx, elevTop + 98);
       ctx.fillStyle = '#111110';
-      ctx.font = `600 32px ${mono}`;
-      ctx.fillText(s.v, sx, elevTop + 154);
+      ctx.font = `600 28px ${mono}`;
+      ctx.fillText(s.v, sx, elevTop + 134);
     });
 
-    // Plot curve
-    const gx = padX + 44;
-    const gy = elevTop + 190;
-    const gw = cardW - 88;
-    const gh = 175;
+    const gx = padX + 40;
+    const gy = elevTop + 160;
+    const gw = cardW - 80;
+    const gh = 140;
     const minE = Math.floor(p.minElevation / 50) * 50;
     const maxE = Math.max(minE + 100, Math.ceil(p.maxElevation / 50) * 50);
     const totalDist = p.samples[p.samples.length - 1].dist || 1;
-
-    ctx.strokeStyle = '#EFEFEA';
-    ctx.lineWidth = 2;
-    [0, 0.5, 1].forEach((f) => {
-      const ly = gy + f * gh;
-      ctx.beginPath();
-      ctx.moveTo(gx, ly);
-      ctx.lineTo(gx + gw, ly);
-      ctx.stroke();
-    });
 
     ctx.beginPath();
     p.samples.forEach((pt, idx) => {
@@ -301,7 +408,7 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
     ctx.lineTo(gx + gw, gy + gh);
     ctx.lineTo(gx, gy + gh);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(17, 17, 16, 0.07)';
+    ctx.fillStyle = 'rgba(213, 43, 30, 0.08)';
     ctx.fill();
 
     ctx.beginPath();
@@ -312,21 +419,18 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
       else ctx.lineTo(px, py);
     });
     ctx.strokeStyle = '#D52B1E';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.5;
     ctx.lineJoin = 'round';
     ctx.stroke();
   } else if (payload.pointElevation !== null) {
     ctx.fillStyle = '#111110';
-    ctx.font = `600 96px ${mono}`;
-    ctx.fillText(`${payload.pointElevation} m`, padX + 44, elevTop + 230);
-    ctx.fillStyle = '#5E5E58';
-    ctx.font = `500 26px ${sans}`;
-    ctx.fillText(isTr ? 'Nokta rakımı' : 'Point elevation', padX + 44, elevTop + 280);
+    ctx.font = `600 84px ${mono}`;
+    ctx.fillText(`${payload.pointElevation} m`, padX + 40, elevTop + 210);
   }
 
   // Nearest Transit Card
-  const transitTop = elevTop + elevH + 36;
-  const transitH = 220;
+  const transitTop = elevTop + elevH + 28;
+  const transitH = 180;
   ctx.fillStyle = '#FFFFFF';
   drawRoundedRect(ctx, padX, transitTop, cardW, transitH, 20);
   ctx.fill();
@@ -335,14 +439,13 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
   ctx.stroke();
 
   ctx.fillStyle = '#5E5E58';
-  ctx.font = `600 22px ${sans}`;
-  ctx.fillText(isTr ? 'EN YAKIN ULAŞIM' : 'NEAREST TRANSIT', padX + 44, transitTop + 58);
+  ctx.font = `600 20px ${sans}`;
+  ctx.fillText(isTr ? 'EN YAKIN ULAŞIM' : 'NEAREST TRANSIT', padX + 40, transitTop + 48);
 
   if (payload.transit?.station) {
     ctx.fillStyle = '#111110';
-    ctx.font = `600 36px ${sans}`;
-    ctx.fillText(payload.transit.station.name, padX + 44, transitTop + 118);
-
+    ctx.font = `600 34px ${sans}`;
+    ctx.fillText(payload.transit.station.name, padX + 40, transitTop + 100);
     const next = payload.transit.departures[0];
     if (next) {
       const depDate = new Date(next.departureIso);
@@ -353,39 +456,31 @@ export async function renderShareCardBlob(payload: ShareCardPayload): Promise<Bl
             minute: '2-digit',
           });
       ctx.fillStyle = '#5E5E58';
-      ctx.font = `500 26px ${mono}`;
+      ctx.font = `500 24px ${mono}`;
       ctx.fillText(
         `${next.category}${next.number ? ` ${next.number}` : ''} → ${next.to} · ${tStr}`,
-        padX + 44,
-        transitTop + 170,
+        padX + 40,
+        transitTop + 144,
       );
     }
-  } else {
-    ctx.fillStyle = '#8A8A82';
-    ctx.font = `500 26px ${sans}`;
-    ctx.fillText(
-      isTr ? 'Yakın durak bilgisi bulunamadı' : 'No nearby stop reported',
-      padX + 44,
-      transitTop + 125,
-    );
   }
 
-  // Footer Attribution
+  // Footer
   ctx.strokeStyle = '#E3E3DC';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(padX, H - 178);
-  ctx.lineTo(W - padX, H - 178);
+  ctx.moveTo(padX, H - 150);
+  ctx.lineTo(W - padX, H - 150);
   ctx.stroke();
 
   ctx.fillStyle = '#111110';
-  ctx.font = `500 24px ${mono}`;
-  ctx.fillText('openswiss.bugragormus.dev', padX, H - 118);
+  ctx.font = `500 22px ${mono}`;
+  ctx.fillText('openswiss.bugragormus.dev', padX, H - 98);
 
   ctx.fillStyle = '#8A8A82';
-  ctx.font = `400 20px ${mono}`;
+  ctx.font = `400 18px ${mono}`;
   ctx.textAlign = 'right';
-  ctx.fillText('© swisstopo · © MeteoSwiss · opendata.ch', W - padX, H - 118);
+  ctx.fillText('© swisstopo · © MeteoSwiss · © SLF · opendata.ch', W - padX, H - 98);
   ctx.textAlign = 'left';
 
   return new Promise((resolve, reject) => {
