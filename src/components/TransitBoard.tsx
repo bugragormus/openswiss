@@ -29,7 +29,7 @@ export function TransitBoard({ data, loading, error, onRetry }: TransitBoardProp
         )}
       </div>
 
-      {loading && !data ? (
+      {loading ? (
         <div className="space-y-2 animate-pulse">
           {[0, 1, 2].map((k) => (
             <div key={k} className="h-9 rounded bg-[#EFEFEA]" />

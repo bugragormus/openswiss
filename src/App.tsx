@@ -204,6 +204,7 @@ export function App() {
   // Fetch nearest Swiss public transport departures
   useEffect(() => {
     let alive = true;
+    setTransit(null);
     setTransitLoading(true);
     setTransitError(null);
     fetchNearbyTransit(selectedPoint.lat, selectedPoint.lon, 5)
@@ -336,8 +337,8 @@ export function App() {
         </div>
 
         {/* Curated Route Selector Strip */}
-        <div className="border-t border-[#EFEFEA] bg-white/70">
-          <div className="no-scrollbar mx-auto flex max-w-[1600px] items-center gap-1.5 overflow-x-auto px-4 py-2">
+        <div className="relative border-t border-[#EFEFEA] bg-white/70">
+          <div className="no-scrollbar mx-auto flex max-w-[1600px] items-center gap-1.5 overflow-x-auto px-4 pr-12 py-2">
             <span className="mr-1 shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#8A8A82]">
               {t.routes.label}
             </span>
@@ -366,6 +367,7 @@ export function App() {
               );
             })}
           </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#F7F7F5] to-transparent" />
         </div>
       </header>
 
@@ -435,7 +437,8 @@ export function App() {
               </div>
             ) : (
               <div className="rounded-md border border-[#E3E3DC] bg-white/90 px-2.5 py-1 text-[11px] text-[#5E5E58] shadow-xs">
-                {t.map.hint}
+                <span className="hidden sm:inline">{t.map.hint}</span>
+                <span className="sm:hidden">{t.map.hintShort}</span>
               </div>
             )}
           </div>
@@ -457,7 +460,11 @@ export function App() {
                     {t.routes.difficulty} {activeRoute.difficulty}
                   </span>
                   <span>·</span>
-                  <span>{activeRoute.durationLabel}</span>
+                  <span>
+                    {locale === 'tr'
+                      ? activeRoute.durationLabel.replace('h ', 's ').replace('m', 'dk')
+                      : activeRoute.durationLabel}
+                  </span>
                 </>
               ) : (
                 <>

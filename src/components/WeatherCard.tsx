@@ -145,7 +145,7 @@ export function WeatherCard({
               icon={<Sun className="h-3 w-3" />}
               label={t.weather.sunshine}
               value={
-                station.sunshine !== null ? `${station.sunshine.toFixed(0)} min` : '—'
+                station.sunshine !== null ? `${station.sunshine.toFixed(0)} ${t.weather.sunUnit}` : '—'
               }
             />
           </div>

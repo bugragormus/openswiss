@@ -63,7 +63,7 @@ export function TrendSparkline({ points, loading }: TrendSparklineProps) {
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <span className="text-[10px] font-medium uppercase tracking-wider text-[#8A8A82]">
-          {t.weather.todayTrend}
+          {t.weather.tempTrend}
         </span>
         {active ? (
           <span className="font-mono text-[10px] font-medium tabular-nums text-[#111110]">

@@ -28,11 +28,16 @@ export function findNearestStation(
   stations: MeteoStationSnapshot[],
 ): { station: MeteoStationSnapshot; distanceKm: number } | null {
   if (!stations.length) return null;
-  let best = stations[0];
+
+  // Prefer the closest station that actively reports temperature (skip wind-only/offline stations)
+  const withTemp = stations.filter((s) => s.temperature !== null);
+  const pool = withTemp.length > 0 ? withTemp : stations;
+
+  let best = pool[0];
   let bestDist = haversineKm(target, { lat: best.lat, lon: best.lon });
 
-  for (let i = 1; i < stations.length; i++) {
-    const s = stations[i];
+  for (let i = 1; i < pool.length; i++) {
+    const s = pool[i];
     const d = haversineKm(target, { lat: s.lat, lon: s.lon });
     if (d < bestDist) {
       best = s;
