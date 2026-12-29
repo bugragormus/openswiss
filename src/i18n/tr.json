@@ -90,5 +90,12 @@
     "edge10m": "10 dk edge önbellek (VQHA80.csv)",
     "edge24h": "CloudFront + 10 saat istemci önbellek",
     "edge60s": "60 sn istemci önbellek"
+  },
+  "share": {
+    "button": "9:16 Paylaş",
+    "title": "9:16 Kart İndir",
+    "subtitle": "Reels, Story, Shorts ve X için hazır.",
+    "download": "PNG İndir",
+    "shareBtn": "Paylaş"
   }
 }

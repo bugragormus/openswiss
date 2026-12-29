@@ -90,5 +90,12 @@
     "edge10m": "10 min edge cache (VQHA80.csv)",
     "edge24h": "CloudFront + 10 hr client cache",
     "edge60s": "60 sec client cache"
+  },
+  "share": {
+    "button": "Share 9:16",
+    "title": "Export 9:16 Card",
+    "subtitle": "Ready for Reels, Stories, Shorts, and X.",
+    "download": "Download PNG",
+    "shareBtn": "Share"
   }
 }

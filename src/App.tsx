@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Compass, Info, Layers, MapPin } from 'lucide-react';
+import { Compass, Info, Layers, MapPin, Share2 } from 'lucide-react';
 import { CURATED_ROUTES, type CuratedRoute } from './data/routes';
 import { isInsideSwitzerland, wgs84ToLv95, type LngLat } from './lib/geo';
 import {
@@ -23,6 +23,7 @@ import { ElevationChart } from './components/ElevationChart';
 import { WeatherCard } from './components/WeatherCard';
 import { TransitBoard } from './components/TransitBoard';
 import { SourcesDrawer } from './components/SourcesDrawer';
+import { ShareCardModal } from './components/ShareCardModal';
 
 function getInitialRoute(): CuratedRoute | null {
   if (typeof window === 'undefined') return CURATED_ROUTES[0];
@@ -62,6 +63,7 @@ export function App() {
   const [customLabel, setCustomLabel] = useState<string | null>(null);
   const [showTrails, setShowTrails] = useState(true);
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [mapNotice, setMapNotice] = useState<string | null>(null);
   const [fitNonce, setFitNonce] = useState(0);
 
@@ -480,11 +482,23 @@ export function App() {
               {displayTitle}
             </h1>
 
-            {activeRoute && (
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#5E5E58]">
-                {activeRoute.summary[locale]}
-              </p>
-            )}
+            <div className="mt-2 flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                {activeRoute && (
+                  <p className="text-[13px] leading-relaxed text-[#5E5E58]">
+                    {activeRoute.summary[locale]}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-[#E3E3DC] bg-white px-2.5 py-1.5 font-mono text-[10.5px] font-medium text-[#111110] hover:border-[#111110] transition-colors cursor-pointer"
+              >
+                <Share2 className="h-3 w-3 text-[#D52B1E]" />
+                {t.share.button}
+              </button>
+            </div>
           </header>
 
           {/* Live MeteoSwiss Card + Intraday Trend */}
@@ -549,6 +563,24 @@ export function App() {
       </main>
 
       <SourcesDrawer open={sourcesOpen} onClose={() => setSourcesOpen(false)} />
+      <ShareCardModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        payload={{
+          locale,
+          title: displayTitle,
+          subtitle: activeRoute
+            ? `${activeRoute.region} · ${activeRoute.canton} · SAC ${activeRoute.difficulty}`
+            : `LV95 ${Math.round(lv95.easting)} / ${Math.round(lv95.northing)}`,
+          route: activeRoute,
+          station: nearest?.station ?? null,
+          distanceKm: nearest?.distanceKm ?? null,
+          series: seriesPoints,
+          profile,
+          pointElevation,
+          transit,
+        }}
+      />
     </div>
   );
 }
